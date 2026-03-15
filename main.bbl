@@ -1,0 +1,46 @@
+\begin{thebibliography}{1}
+
+\bibitem{zhou2019edge}
+Zhi Zhou, Xu~Chen, En~Li, Liekang Zeng, Ke~Luo, and Junshan Zhang.
+\newblock Edge intelligence: Paving the last mile of artificial intelligence
+  with edge computing.
+\newblock {\em Proceedings of the IEEE}, 107(8):1738--1762, 2019.
+
+\bibitem{warden2019tinyml}
+Pete Warden and Daniel Situnayake.
+\newblock {\em TinyML: Machine Learning with TensorFlow Lite on Arduino and
+  Ultra-Low-Power Microcontrollers}.
+\newblock O'Reilly Media, 2019.
+
+\bibitem{merenda2020edge}
+Massimo Merenda, Carlo Porcaro, and Demetrio Iero.
+\newblock Edge machine learning for the internet of things and smart sensors: a
+  comprehensive survey.
+\newblock {\em IEEE Sensors Journal}, 20(14):7627--7649, 2020.
+
+\bibitem{han2015deep}
+Song Han, Huizi Mao, and William~J Dally.
+\newblock Deep compression: Compressing deep neural networks with pruning,
+  trained quantization and huffman coding.
+\newblock In {\em International Conference on Learning Representations (ICLR)},
+  2016.
+
+\bibitem{lai2018cmsis}
+Liangzhen Lai, Naveen Sze, et~al.
+\newblock Cmsis-nn: Efficient neural network kernels for arm cortex-m cpus.
+\newblock {\em arXiv preprint arXiv:1801.06601}, 2018.
+
+\bibitem{lin2020mcunet}
+Ji~Lin, Wei-Ming Chen, Yujun Lin, John Cohn, Chuang Gan, and Song Han.
+\newblock Mcunet: Tiny deep learning on iot devices.
+\newblock In {\em Advances in Neural Information Processing Systems},
+  volume~33, pages 11711--11722, 2020.
+
+\bibitem{shafique2021tinyml}
+Muhammad Shafique, Theocharis Theocharides, Christos-Savvas Bouganis, Song Han,
+  et~al.
+\newblock Tinyml: Current progress, research challenges, and future roadmap.
+\newblock {\em 2021 58th ACM/IEEE Design Automation Conference (DAC)}, pages
+  1303--1308, 2021.
+
+\end{thebibliography}

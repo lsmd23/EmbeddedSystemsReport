@@ -1,0 +1,313 @@
+\begin{filecontents*}{references.bib}
+@book{warden2019tinyml,
+  title={TinyML: Machine Learning with TensorFlow Lite on Arduino and Ultra-Low-Power Microcontrollers},
+  author={Warden, Pete and Situnayake, Daniel},
+  year={2019},
+  publisher={O'Reilly Media}
+}
+
+@article{merenda2020edge,
+  title={Edge machine learning for the Internet of Things and smart sensors: a comprehensive survey},
+  author={Merenda, Massimo and Porcaro, Carlo and Iero, Demetrio},
+  journal={IEEE Sensors Journal},
+  volume={20},
+  number={14},
+  pages={7627--7649},
+  year={2020},
+  publisher={IEEE}
+}
+
+@inproceedings{han2015deep,
+  title={Deep compression: Compressing deep neural networks with pruning, trained quantization and huffman coding},
+  author={Han, Song and Mao, Huizi and Dally, William J},
+  booktitle={International Conference on Learning Representations (ICLR)},
+  year={2016}
+}
+
+@inproceedings{lin2020mcunet,
+  title={Mcunet: Tiny deep learning on iot devices},
+  author={Lin, Ji and Chen, Wei-Ming and Lin, Yujun and Cohn, John and Gan, Chuang and Han, Song},
+  booktitle={Advances in Neural Information Processing Systems},
+  volume={33},
+  pages={11711--11722},
+  year={2020}
+}
+
+@article{lai2018cmsis,
+  title={CMSIS-NN: Efficient neural network kernels for ARM Cortex-M CPUs},
+  author={Lai, Liangzhen and Sze, Naveen and others},
+  journal={arXiv preprint arXiv:1801.06601},
+  year={2018}
+}
+
+@article{shafique2021tinyml,
+  title={TinyML: Current progress, research challenges, and future roadmap},
+  author={Shafique, Muhammad and Theocharides, Theocharis and Bouganis, Christos-Savvas and Han, Song and others},
+  journal={2021 58th ACM/IEEE Design Automation Conference (DAC)},
+  pages={1303--1308},
+  year={2021},
+  organization={IEEE}
+}
+
+@article{zhou2019edge,
+  title={Edge intelligence: Paving the last mile of artificial intelligence with edge computing},
+  author={Zhou, Zhi and Chen, Xu and Li, En and Zeng, Liekang and Luo, Ke and Zhang, Junshan},
+  journal={Proceedings of the IEEE},
+  volume={107},
+  number={8},
+  pages={1738--1762},
+  year={2019},
+  publisher={IEEE}
+}
+\end{filecontents*}
+
+\documentclass[11pt, a4paper]{article}
+
+% --- UNIVERSAL PREAMBLE BLOCK ---
+% 恢复标准页面边距，确保排版经典大方
+\usepackage[a4paper, top=2.5cm, bottom=2.5cm, left=2.5cm, right=2.5cm]{geometry}
+% \usepackage[UTF8, fontset=none]{ctex}
+\usepackage[UTF8]{ctex}
+% \setmainfont{Arial}
+% \setsansfont{Arial}
+% \setCJKmainfont{Microsoft YaHei}
+% \setCJKsansfont{Microsoft YaHei}
+
+\usepackage{enumitem}
+\setlist[itemize]{label=-}
+% --------------------------------
+
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, backgrounds, fit}
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    filecolor=magenta,      
+    urlcolor=cyan,
+    citecolor=blue,
+}
+\usepackage{setspace}
+\setstretch{1.25} % 增加行距，提升可读性
+
+\title{\textbf{嵌入式系统与人工智能：技术融合与未来展望}}
+\author{软件学院课程调研报告}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+在过去很长一段时间里，嵌入式系统与人工智能（AI）分别在各自的轨道上发展。
+前者致力于在极低功耗和严苛资源限制下完成实时控制任务，
+后者则依托庞大的云端算力实现复杂的数据分析与模式识别。
+然而，随着物联网（IoT）设备的爆发式增长以及摩尔定律对微控制器算力的持续推升，
+将 AI 算法下沉至嵌入式边缘设备已成为解决带宽、延迟和隐私问题的必然选择。
+本报告旨在从嵌入式系统与 AI 的历史渊源出发，
+并深入讨论两者当前融合发展的现状（特别是模型压缩与轻量化运行框架等关键技术），
+阐述软硬件协同的工作机制。最后对极小机器学习（TinyML）和边缘人工智能（Edge AI）的未来发展趋势进行了前瞻性展望。
+\end{abstract}
+
+\section{嵌入式系统与AI的历史渊源}
+
+要理解嵌入式系统与人工智能为何会在今天产生如此深度的融合，
+我们需要回溯这两种技术各自的演进逻辑，
+并审视促使它们交汇的客观技术瓶颈。
+
+\subsection{两条平行的发展轨迹}
+传统的嵌入式系统设计的核心诉求是“确定性”、“低成本”以及“低功耗”。
+从早期的 8 位单片机到如今广泛应用的 32 位 ARM Cortex-M 系列微控制器，
+嵌入式系统主要被用于执行预先编写好的硬编码逻辑（Hard-coded Logic）。
+例如，在工业流水线上，微控制器通过读取温度传感器的数值，
+并利用经典的 PID（比例-积分-微分）算法来控制阀门的开闭。
+这种基于显式规则的系统，虽然稳定可靠，但完全不具备应对未知环境的泛化能力。
+
+与此同时，人工智能尤其是深度学习技术，走的是另一条以“算力换智能”的道路。
+神经网络的训练和推理涉及到海量的矩阵乘法运算和浮点数处理。
+因此，AI 技术长期以来高度依赖于部署在云端数据中心的 CPU 集群和高性能 GPU。
+在这个阶段，嵌入式设备在 AI 生态中仅仅扮演着“数据采集器”的卑微角色。
+
+\subsection{历史的转折：云端AI的物理瓶颈}
+促使 AI 算力向嵌入式端侧转移的根本原因，是物联网时代所面临的“数据大爆炸”。
+数百亿台物联网设备全天候产生着海量的传感器数据（如高清视频流、高频连续的音频流、工业震动信号等）。
+如果坚持将这些原始数据全部上传至云端进行集中式 AI 处理，
+将会遇到三个无法逾越的物理与工程障碍~\cite{zhou2019edge}：
+
+首先是\textbf{带宽与网络延迟}。无线通信的带宽资源是有限的，持续传输海量数据会导致网络拥塞。更关键的是，诸如自动驾驶辅助系统或工业机械臂紧急停机等场景，要求毫秒级的响应速度，云端往返的通信延迟是绝对不可接受的。
+
+其次是\textbf{功耗与经济成本}。无线传输模块（如 Wi-Fi、4G/5G）的功耗通常远高于处理器本地计算的功耗。对于依靠纽扣电池供电的嵌入式节点，持续发送数据会迅速耗尽电量。同时，维持庞大的云端服务器实时处理这些垃圾数据，也会带来高昂的经济成本。
+
+最后是\textbf{数据安全与隐私泄露}。将家庭摄像头录制的画面或用户的健康体征数据发送到云端，存在被拦截或滥用的巨大风险。
+
+为了突破上述三大瓶颈，行业内提出了“边缘计算”（Edge Computing）的概念，
+并进一步细化为将机器学习能力直接部署到传感器端点的“极小机器学习”（TinyML）。
+这标志着嵌入式系统正式从“规则执行者”向“智能决策者”转变~\cite{warden2019tinyml}。
+
+\section{嵌入式系统与AI发展现状及其关系}
+
+目前，嵌入式系统与 AI 的结合已经进入了实质性的落地阶段。
+这两者之间形成了一种高度互补的共生关系，
+并在软硬件协同优化方面取得了突破性的进展。
+
+\subsection{互补共生的系统关系}
+在现代智能设备中，嵌入式系统与 AI 算法扮演着“躯体”与“大脑”的角色，缺一不可。
+
+\textbf{一方面，嵌入式系统为 AI 提供了感知物理世界的触角与执行动作的手脚。}
+纯粹的算法是无法独立存在的。嵌入式系统通过集成各类传感器（如麦克风、CMOS 图像传感器、加速度计），
+将物理世界的光、声、运动转化为 AI 可以理解的数字张量（Tensor）。
+当 AI 算法得出推理结论后，又必须依赖嵌入式系统的总线和外设（如 PWM、GPIO）去驱动电机、继电器或显示屏，
+从而实现对物理世界的作用。
+
+\textbf{另一方面，AI 为嵌入式系统赋予了处理非结构化数据的能力。}
+传统的基于阈值的嵌入式程序可以轻松处理简单的数字（如“如果温度大于 50 度则报警”），
+但如果输入的是一张包含猫的图片，或者一段包含方言的语音，传统 if-else 逻辑将彻底失效。
+深度神经网络赋予了嵌入式设备强大的特征提取与模式识别能力，
+使其能够“听懂”和“看懂”复杂的现实环境~\cite{merenda2020edge}。
+
+\subsection{典型应用场景剖析}
+在当前的消费电子与工业物联网中，嵌入式 AI 的身影已经无处不在。
+最经典的案例是智能手机或智能音箱中的\textbf{语音唤醒（Keyword Spotting, KWS）}功能。
+设备的主 CPU 极其耗电，因此在待机状态下必须保持休眠。
+此时，一颗功耗极低（微瓦级别）的嵌入式协处理器会保持常开状态，
+它在本地运行一个经过极限压缩的微型神经网络，专门用于监听“Hi Siri”或“小爱同学”等唤醒词。
+只有当这个嵌入式 AI 确认听到唤醒词后，才会触发中断去唤醒主处理器，从而极大地延长了设备的续航时间。
+
+在工业领域，\textbf{预测性维护（Predictive Maintenance）}是另一大热点。
+工程师将集成有 AI 算法的嵌入式传感器贴在大型电机的表面。
+设备不需要将全部震动波形上传，而是利用本地的 AI 模型实时分析震动频率，
+一旦发现异常模式（例如轴承磨损的早期特征），便会在本地直接发出预警信号。
+
+\subsection{实现嵌入式AI的关键使能技术}
+由于主流微控制器（MCU）的内存通常只有数百 KB，主频不超过几百 MHz，
+且没有庞大的散热系统，要在其上运行动辄占用上百 MB 的神经网络模型，必须依赖一系列关键技术。
+这些技术降低了 AI 的门槛，是当前本领域研究的核心热点。
+
+\textbf{1. 模型压缩技术（Model Compression）}
+
+要在不显著降低准确率的前提下缩小模型体积，学术界和工业界总结出了几套行之有效的方法~\cite{han2015deep}：
+\begin{itemize}
+    \item \textbf{网络剪枝（Pruning）：} 神经网络中连接着大量的“神经元”，但并非每一个连接都同样重要。剪枝技术通过算法找出那些权重极小、对最终预测结果贡献微乎其微的连接，并将它们直接剔除。这就像是修剪树木上多余的枝条，使得模型变得更加稀疏和轻量。
+    \item \textbf{量化（Quantization）：} 这是目前在嵌入式系统中应用最广的技术。在云端训练模型时，通常使用 32 位浮点数（Float32）来保证极高的精度。但在嵌入式端侧推理时，并不需要这么高的精度。量化技术将这些参数映射为 8 位整数（Int8）甚至更低的位数。这不仅让模型体积直接缩小了四倍，而且使得不支持浮点运算的廉价微控制器也能利用整数运算单元快速完成计算。
+    \item \textbf{知识蒸馏（Knowledge Distillation）：} 这一技术采用了“师徒模式”。先在云端训练一个极其庞大、准确率极高的“教师模型”，然后让一个适合嵌入式设备的“学生模型”去学习教师模型的输出特征。这样一来，小巧的学生模型就能继承大模型的智能水平。
+\end{itemize}
+
+\textbf{2. 嵌入式轻量级推理框架}
+
+传统的 AI 框架（如 TensorFlow 或 PyTorch）光是安装包就有数百 MB，根本无法放入嵌入式芯片。
+为此，科技巨头们推出了专为 MCU 定制的微型推理框架，
+最著名的便是 TensorFlow Lite for Microcontrollers (TFLM)。
+这类微型框架去除了所有与“模型训练”相关的庞杂代码，仅保留核心的数学算子用于正向传播（推理）。
+更重要的是，它们被设计为\textbf{无需动态内存分配}，所有需要的内存在系统启动时静态分配完毕，
+这对于没有操作系统的裸机（Bare-metal）嵌入式环境而言，是保证系统不崩溃的关键所在。
+
+\textbf{3. 软硬件协同与底层加速库}
+
+除了上层的模型与框架，芯片底层的优化同样不可或缺。
+ARM 公司推出的 CMSIS-NN 库是一个非常经典的代表~\cite{lai2018cmsis}。
+它通过直接调用 Cortex-M 处理器底层特殊的汇编指令（如单指令多数据流 SIMD），
+大幅加快了矩阵乘法和卷积运算的速度。
+此外，像 MCUNet 这样的研究，提出了算法架构与微控制器硬件特性的联合搜索与优化，
+使得资源利用率达到了极致~\cite{lin2020mcunet}。
+
+\section{嵌入式 AI 系统架构说明}
+
+为了清晰地展示上述软硬件技术是如何协同工作的，
+我们绘制了如下的嵌入式 AI（TinyML）系统架构图（如图~\ref{fig:architecture} 所示）。
+该图自下而上展示了从物理信号到智能决策的完整链路。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=2.2cm,
+  layer/.style={draw, rectangle, rounded corners, minimum width=13cm, minimum height=1.5cm, align=center, font=\sffamily},
+  arrow/.style={->, thick, >=stealth}
+]
+
+  % Application Layer
+  \node[layer, fill=blue!10] (App) {\textbf{4. 智能应用层 (Application Layer)}\\ 接收推理结果并执行业务逻辑（如：触发报警、语音唤醒后点亮屏幕等）};
+  
+  % AI Runtime Layer
+  \node[layer, fill=green!10, below of=App] (Runtime) {\textbf{3. AI 推理运行层 (Inference Runtime Layer)}\\ 轻量级推理框架（如 TFLite Micro） + 经过量化/剪枝的微型神经网络模型};
+  
+  % OS & Driver Layer
+  \node[layer, fill=yellow!10, below of=Runtime] (OS) {\textbf{2. 操作系统与驱动层 (OS \& Drivers Layer)}\\ 实时操作系统 (RTOS) + 硬件加速库 (如 CMSIS-NN) + 数据预处理 (DSP 滤波)};
+  
+  % Hardware Layer
+  \node[layer, fill=red!10, below of=OS] (HW) {\textbf{1. 物理硬件层 (Hardware Subsystem)}\\ 微控制器 (MCU / MicroNPU) + 各类物理传感器 (麦克风、摄像头、温湿度计等)};
+
+  % Data flow arrows
+  \draw[arrow] (HW.north) -- (OS.south) node[midway, right, align=left, font=\small] {采集物理信号};
+  \draw[arrow] (OS.north) -- (Runtime.south) node[midway, right, align=left, font=\small] {提供张量数据与加速指令};
+  \draw[arrow] (Runtime.north) -- (App.south) node[midway, right, align=left, font=\small] {输出概率分类与预测结果};
+
+\end{tikzpicture}
+\caption{嵌入式人工智能（TinyML）典型系统架构图}
+\label{fig:architecture}
+\end{figure}
+
+在这套架构中：
+\textbf{底层硬件层}是基础，负责通过 ADC（模数转换器）将物理世界的模拟信号转化为数字信号。
+\textbf{操作系统与驱动层}不仅负责任务调度和内存管理，更关键的是利用 DSP（数字信号处理）技术对原始信号进行预处理，例如将音频信号转换为频谱图（梅尔频率倒谱系数 MFCC），因为神经网络更擅长处理特定格式的数据。
+\textbf{AI 推理运行层}则是系统的“大脑中枢”，轻量级框架在此加载预先优化好的模型，调用底层加速库对频谱图或像素矩阵进行快速推理。
+最终，\textbf{智能应用层}获取诸如“检测到故障的概率为 95\%”这样的结果，并驱动外围电路做出实质性的物理响应。
+
+整个架构形成了一个在本地完成的闭环，不需要云端网络的介入，从而确保了极低的延迟与极高的安全性。
+
+\section{当前面临的核心工程挑战}
+
+尽管嵌入式系统与 AI 的融合展现出了令人振奋的前景，但在将实验室中的优异模型大规模部署到工业现场的真实嵌入式节点时，业界仍然面临着诸多亟待解决的工程挑战~\cite{shafique2021tinyml}。
+
+首先是\textbf{软硬件生态的极度碎片化与工具链的割裂}。与个人电脑和服务器领域高度统一的 X86 或 ARM-A 架构不同，嵌入式微控制器市场充斥着成百上千种架构各异的芯片型号（如 Cortex-M, RISC-V 甚至各种私有指令集 MCU）。这导致某一个 AI 算法在 A 厂商的芯片上运行良好，一旦移植到 B 厂商的低功耗芯片上，常常需要重新配置底层的算子库、修改量化参数甚至重写推理框架底层的 C 代码。缺乏统一、真正跨平台的端到端编译工具链，极大地拉高了嵌入式 AI 开发的时间成本。
+
+其次是\textbf{极端资源受限下的“精度-功耗-延迟”不可能三角平衡}。模型压缩固然有效，但过度追求将模型体积压缩到几十 KB 以适应极端廉价的单片机，不可避免地会导致在处理复杂或罕见边缘情况（Edge Cases）时，模型识别准确率的断崖式下降。如何在系统功耗的极度严苛限制、极短的实时性要求与算法分类精度之间寻找最佳的帕累托最优解，依然是一个高度依赖工程师经验的手工调优过程。
+
+最后是\textbf{边缘设备物理环境的安全性与模型的逆向防范}。部署在野外或无人值守区域的嵌入式节点，极其容易遭到物理篡改。黑客可以通过侧信道攻击（如监测芯片推理时的功耗波动规律）或直接读取未加密的 Flash 存储器，轻易窃取耗费大量资金训练出来的 AI 模型资产。如何在不增加解密功耗负担的前提下，构建安全的嵌入式可信执行环境（TEE），保护端侧 AI 模型的知识产权，正成为行业痛点。
+
+
+\section{嵌入式系统与AI的未来展望}
+
+随着半导体工艺的进一步突破和算法理论的持续迭代，
+嵌入式系统与人工智能的融合将在未来几年迎来更广阔的发展空间。
+结合当前的行业研究动态，未来主要呈现出以下三大发展趋势~\cite{shafique2021tinyml}：
+
+\textbf{第一，从纯粹的“端侧推理”走向“端侧持续学习”（On-device Learning）。}
+受限于硬件资源，目前的嵌入式 AI 设备大多在出厂前就已经把模型“固化”了，
+设备到了用户手中只能进行正向推理，无法改变自身的认知。
+然而，每个用户的使用环境（如口音差异、工厂不同的机器噪音）都是独特的。
+未来的研究重点将是使嵌入式设备具备轻量级的本地微调和联邦学习（Federated Learning）能力。
+这意味着设备能够在本地利用新采集的数据，对其内部的神经网络进行一定程度的重新训练。
+这不仅能提供千人千面的个性化体验，还能进一步保护用户数据不出本地。
+
+\textbf{第二，无源人工智能（Battery-less AI）的崛起。}
+为了实现物联网概念中“万物互联”的终极目标，未来许多微型传感器节点将部署在人类难以触达的地方（如混凝土结构内部、偏远森林中）。
+为这些海量设备定期更换电池是不现实的。
+因此，结合能量收集技术（Energy Harvesting）是必由之路。
+未来的微型 AI 芯片将能够从环境中的微弱光源、温差、机械振动甚至射频电磁波中收集能量。
+设备会在积攒够微小能量的瞬间被唤醒，快速完成一次神经网络推理，发送结果后再次休眠，
+从而实现数十年无需人工干预的永续运行。
+
+\textbf{第三，神经形态计算与专用架构的普及。}
+目前的冯·诺依曼架构（计算单元与存储单元分离）在进行神经网络计算时，
+会产生大量的“内存墙”功耗（即数据在 CPU 和内存之间频繁搬运消耗的能量）。
+未来，针对嵌入式 AI 的硬件架构将发生根本性变革。
+一方面，存算一体化（Processing-in-Memory, PIM）技术将在嵌入式芯片中落地。
+另一方面，模仿人类大脑工作原理的\textbf{脉冲神经网络（Spiking Neural Networks, SNN）}及相应的神经形态芯片将大放异彩。
+这类技术在没有事件发生时几乎不耗电，极大地契合了嵌入式系统对能效的极致追求。
+
+\section{结语}
+
+综上所述，嵌入式系统与人工智能的结合，绝非新概念的简单炒作，
+而是算力发展与物联网现实需求碰撞出的必然结果。
+它代表了计算架构的一次深刻下沉——从集中式的数据中心，扩散到我们身边的每一个微小物理实体中。
+虽然在极度受限的硬件资源下部署高级 AI 算法依然面临着模型压缩、算力调度和工具链闭环等多重工程挑战，
+但不可否认的是，极小机器学习（TinyML）正在重新定义嵌入式系统的能力边界。
+在不久的将来，具备环境感知、自我学习和独立决策能力的低功耗嵌入式智能体，
+必将成为构建智慧社会的基石。
+
+\renewcommand{\refname}{参考文献}
+\bibliographystyle{unsrt}
+\bibliography{references}
+
+\end{document}
